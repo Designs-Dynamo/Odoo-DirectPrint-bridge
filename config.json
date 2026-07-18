@@ -1,0 +1,28 @@
+{
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8080
+  },
+  "logging": {
+    "level": "info"
+  },
+  "retry": 3,
+  "timeout": 5000,
+  "printers": [
+    {
+      "name": "Virtual Thermal printer",
+      "type": "escpos",
+      "connectionType": "windows",
+      "queueName": "Virtual Thermal printer",
+      "paperWidth": 80,
+      "copies": 1,
+      "enabled": true,
+      "cashDrawer": false,
+      "categories": [],
+      "priority": 1,
+      "status": "offline",
+      "id": "d7d2435a-38f5-43ee-8056-80412d274d19",
+      "lastSeen": "2026-07-18T17:09:22.022Z"
+    }
+  ]
+}

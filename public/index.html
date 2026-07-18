@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Odoo POS Multi Printer Bridge - Dashboard</title>
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #020617 100%);
+      --card-bg: rgba(30, 41, 59, 0.45);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --primary: hsl(250, 100%, 65%);
+      --primary-hover: hsl(250, 100%, 75%);
+      --accent: hsl(320, 100%, 60%);
+      --success: hsl(142, 70%, 45%);
+      --warning: hsl(38, 92%, 50%);
+      --danger: hsl(350, 80%, 55%);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      --font-display: 'Outfit', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    header {
+      backdrop-filter: blur(12px);
+      background: rgba(15, 23, 42, 0.6);
+      border-bottom: 1px solid var(--card-border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-icon {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+      animation: pulse 3s infinite alternate;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.05); }
+    }
+
+    .logo-icon i {
+      color: white;
+      font-size: 1.25rem;
+    }
+
+    .logo-text h1 {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(to right, #ffffff, #c7d2fe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-text p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .connection-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid var(--card-border);
+      border-radius: 50px;
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--danger);
+      box-shadow: 0 0 10px var(--danger);
+    }
+
+    .status-dot.connected {
+      background-color: var(--success);
+      box-shadow: 0 0 10px var(--success);
+      animation: blink 2s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .dashboard-container {
+      max-width: 1400px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dashboard-panel {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 1.75rem;
+      box-shadow: var(--glass-shadow);
+      margin-bottom: 2rem;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .dashboard-panel:hover {
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 0.75rem;
+    }
+
+    .panel-header h2 {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .panel-header h2 i {
+      color: var(--primary);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border: none;
+      border-radius: 12px;
+      padding: 0.65rem 1.25rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+      color: white;
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.2);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-xs {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    /* Grid layout for printers */
+    .printers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .printer-card {
+      background: rgba(15, 23, 42, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 16px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+
+    .printer-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(99, 102, 241, 0.3);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    .printer-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .printer-title h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .printer-type {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 50px;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .badge-online {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .badge-offline {
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--text-muted);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    .badge-printing {
+      background: rgba(99, 102, 241, 0.15);
+      color: var(--primary-hover);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      animation: pulse 1.5s infinite alternate;
+    }
+
+    .badge-error {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .printer-details {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.4rem 0.75rem;
+    }
+
+    .printer-details span:first-child {
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .printer-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-top: auto;
+      border-top: 1px solid rgba(255, 255, 255, 0.03);
+      padding-top: 0.75rem;
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 0.4rem;
+      color: var(--text-muted);
+    }
+
+    .form-control {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      color: white;
+      font-family: inherit;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 10px rgba(99, 102, 241, 0.25);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    /* Job List */
+    .job-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-height: 480px;
+      overflow-y: auto;
+      padding-right: 0.5rem;
+    }
+
+    .job-item {
+      background: rgba(15, 23, 42, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s ease;
+    }
+
+    .job-item:hover {
+      background: rgba(15, 23, 42, 0.5);
+    }
+
+    .job-info h4 {
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .job-info p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .job-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.35rem;
+    }
+
+    .job-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+    }
+
+    .job-badge-pending { background: rgba(234, 179, 8, 0.15); color: var(--warning); }
+    .job-badge-processing { background: rgba(99, 102, 241, 0.15); color: var(--primary-hover); }
+    .job-badge-completed { background: rgba(34, 197, 94, 0.15); color: var(--success); }
+    .job-badge-failed { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+    .job-badge-retrying { background: rgba(249, 115, 22, 0.15); color: #f97316; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Modals/Tabs styling */
+    .discovery-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .discovery-table th, .discovery-table td {
+      padding: 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .discovery-table th {
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: #1e293b;
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      width: 500px;
+      max-width: 90%;
+      padding: 1.75rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      transform: translateY(-20px);
+      transition: transform 0.3s ease;
+    }
+
+    .modal-overlay.active .modal {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 0.5rem;
+    }
+
+    .modal-header h3 {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      color: white;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .checkbox-group input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="logo-container">
+      <div class="logo-icon">
+        <i class="fa-solid fa-print"></i>
+      </div>
+      <div class="logo-text">
+        <h1>Odoo POS Bridge</h1>
+        <p>Multi Printer Bridge</p>
+      </div>
+    </div>
+    
+    <div class="connection-badge">
+      <div class="status-dot" id="ws-dot"></div>
+      <span id="ws-text">Disconnected</span>
+    </div>
+  </header>
+
+  <!-- Dashboard Main container -->
+  <div class="dashboard-container">
+    
+    <!-- Left Column: Printers Management & Discovery -->
+    <main>
+      <!-- Printers Section -->
+      <section class="dashboard-panel">
+        <div class="panel-header">
+          <h2><i class="fa-solid fa-list"></i> Configured Printers</h2>
+          <div style="display: flex; gap: 0.75rem;">
+            <button class="btn btn-secondary" onclick="openDiscoverModal()"><i class="fa-solid fa-magnifying-glass"></i> Discover</button>
+            <button class="btn btn-primary" onclick="openAddPrinterModal()"><i class="fa-solid fa-plus"></i> Add Printer</button>
+          </div>
+        </div>
+        
+        <div class="printers-grid" id="printers-container">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+      <!-- Discovery Section inside modal/panel -->
+      <section class="dashboard-panel" id="discover-panel" style="display: none;">
+        <div class="panel-header">
+          <h2><i class="fa-solid fa-radar"></i> Auto-Discovered Local Printers</h2>
+          <button class="btn btn-secondary btn-xs" onclick="closeDiscoverPanel()"><i class="fa-solid fa-xmark"></i> Close</button>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="discovery-table">
+            <thead>
+              <tr>
+                <th>Printer Name</th>
+                <th>Type</th>
+                <th>Address/Port</th>
+                <th>Details</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="discovery-tbody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Right Column: Queue Monitor & System Settings -->
+    <aside>
+      <!-- Active Queue Panel -->
+      <section class="dashboard-panel">
+        <div class="panel-header">
+          <h2><i class="fa-solid fa-rotate"></i> Print Queue & History</h2>
+        </div>
+        <div class="job-list" id="jobs-container">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+      <!-- Server control operations -->
+      <section class="dashboard-panel">
+        <div class="panel-header">
+          <h2><i class="fa-solid fa-gears"></i> Bridge Controls</h2>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+          <div class="printer-details" style="grid-template-columns: 100px 1fr;">
+            <span>API Server</span> <span>http://127.0.0.1:8080</span>
+            <span>WebSockets</span> <span>ws://127.0.0.1:8080</span>
+            <span>Bridge Status</span> <span style="color: var(--success); font-weight: 600;">Running</span>
+          </div>
+          <button class="btn btn-danger" style="margin-top: 0.5rem; display: flex; width: 100%; justify-content: center; align-items: center; min-height: 42px;" onclick="restartService()">
+            <i class="fa-solid fa-power-off"></i>
+            <span>Restart Bridge Service</span>
+          </button>
+        </div>
+      </section>
+    </aside>
+
+  </div>
+
+  <!-- Add/Edit Printer Modal -->
+  <div class="modal-overlay" id="printer-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">Add New Printer</h3>
+        <button class="modal-close" onclick="closePrinterModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="printer-form" onsubmit="savePrinter(event)">
+        <input type="hidden" id="printer-id">
+        
+        <div class="form-group">
+          <label for="printer-name">Friendly Name</label>
+          <input type="text" id="printer-name" class="form-control" placeholder="e.g. Kitchen Printer" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="printer-connection">Connection Type</label>
+            <select id="printer-connection" class="form-control" onchange="toggleConnectionFields()" required>
+              <option value="windows">Windows Spooler</option>
+              <option value="usb">USB Port</option>
+              <option value="network">Network (TCP)</option>
+              <option value="bluetooth">Bluetooth (COM)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="printer-width">Paper Width</label>
+            <select id="printer-width" class="form-control" required>
+              <option value="80">80mm</option>
+              <option value="58">58mm</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Connection specifics fields -->
+        <div id="fields-spooler" class="form-group">
+          <label for="printer-spooler-name">Windows Spooler Printer Name</label>
+          <input type="text" id="printer-spooler-name" class="form-control" placeholder="e.g. EPSON TM-T20II">
+        </div>
+
+        <div id="fields-usb" style="display: none;">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="printer-usb-vid">USB Vendor ID (Hex)</label>
+              <input type="text" id="printer-usb-vid" class="form-control" placeholder="e.g. 0x04b8">
+            </div>
+            <div class="form-group">
+              <label for="printer-usb-pid">USB Product ID (Hex)</label>
+              <input type="text" id="printer-usb-pid" class="form-control" placeholder="e.g. 0x0202">
+            </div>
+          </div>
+        </div>
+
+        <div id="fields-network" style="display: none;">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="printer-ip">IP Address</label>
+              <input type="text" id="printer-ip" class="form-control" placeholder="e.g. 192.168.1.100">
+            </div>
+            <div class="form-group">
+              <label for="printer-port">Port (TCP)</label>
+              <input type="number" id="printer-port" class="form-control" placeholder="9100" value="9100">
+            </div>
+          </div>
+        </div>
+
+        <div id="fields-bluetooth" style="display: none;" class="form-group">
+          <label for="printer-com-port">Virtual COM Port</label>
+          <input type="text" id="printer-com-port" class="form-control" placeholder="e.g. COM3">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="printer-priority">Priority (Queue weight)</label>
+            <input type="number" id="printer-priority" class="form-control" value="1" min="1" required>
+          </div>
+          <div class="form-group">
+            <label for="printer-copies">Default Copies</label>
+            <input type="number" id="printer-copies" class="form-control" value="1" min="1" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="printer-categories">POS Categories (Comma Separated)</label>
+          <input type="text" id="printer-categories" class="form-control" placeholder="e.g. drinks, food, dessert">
+        </div>
+
+        <div class="form-row">
+          <div class="checkbox-group">
+            <input type="checkbox" id="printer-drawer">
+            <label for="printer-drawer">Enable Cash Drawer Pulse</label>
+          </div>
+          <div class="checkbox-group">
+            <input type="checkbox" id="printer-enabled" checked>
+            <label for="printer-enabled">Printer Enabled</label>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem; justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closePrinterModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Printer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JavaScript logic to tie dashboard together -->
+  <script>
+    let printersList = [];
+    let ws = null;
+
+    // WebSocket connection initialization
+    function connectWS() {
+      const dot = document.getElementById('ws-dot');
+      const text = document.getElementById('ws-text');
+      const host = window.location.host || '127.0.0.1:8080';
+      
+      ws = new WebSocket(`ws://${host}`);
+
+      ws.onopen = () => {
+        dot.className = 'status-dot connected';
+        text.innerText = 'Connected';
+        loadPrinters();
+        loadJobs();
+      };
+
+      ws.onclose = () => {
+        dot.className = 'status-dot';
+        text.innerText = 'Disconnected (Retrying...)';
+        setTimeout(connectWS, 3000);
+      };
+
+      ws.onmessage = (event) => {
+        const msg = JSON.parse(event.data);
+        console.log('WS Event:', msg);
+        
+        // Handle live updates
+        if (msg.type.startsWith('printer_') || msg.type === 'paper_out' || msg.type === 'printer_error') {
+          loadPrinters();
+        }
+        if (msg.type.startsWith('job_') || msg.type === 'queue_size') {
+          loadJobs();
+        }
+      };
+    }
+
+    // Load configured printers list
+    async function loadPrinters() {
+      try {
+        const res = await fetch('/printers');
+        const data = await res.json();
+        printersList = Array.isArray(data) ? data : (data.printers || []);
+        
+        const container = document.getElementById('printers-container');
+        container.innerHTML = '';
+
+        if (printersList.length === 0) {
+          container.innerHTML = `
+            <div style="grid-column: 1/-1; text-align: center; padding: 2rem; color: var(--text-muted);">
+              <i class="fa-solid fa-print" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+              <p>No printers configured yet. Click "Add Printer" to start.</p>
+            </div>
+          `;
+          return;
+        }
+
+        printersList.forEach(p => {
+          let address = '';
+          if (p.connectionType === 'network') address = `${p.ip}:${p.port}`;
+          else if (p.connectionType === 'usb') address = `VID=${p.usbVendorId} PID=${p.usbProductId}`;
+          else if (p.connectionType === 'bluetooth') address = p.queueName || 'COM3';
+          else address = p.queueName || p.name;
+
+          let statusClass = 'badge-offline';
+          if (p.status === 'online') statusClass = 'badge-online';
+          else if (p.status === 'printing') statusClass = 'badge-printing';
+          else if (p.status === 'error') statusClass = 'badge-error';
+
+          const card = document.createElement('div');
+          card.className = 'printer-card';
+          card.innerHTML = `
+            <div class="printer-card-header">
+              <div class="printer-title">
+                <h3>${p.name}</h3>
+                <span class="printer-type">${p.connectionType}</span>
+              </div>
+              <span class="badge ${statusClass}">${p.status}</span>
+            </div>
+            
+            <div class="printer-details">
+              <span>Address</span> <span>${address}</span>
+              <span>Width</span> <span>${p.paperWidth}mm</span>
+              <span>Priority</span> <span>${p.priority}</span>
+              <span>Categories</span> <span>${(p.categories || []).join(', ') || 'All'}</span>
+              <span>Cash Drawer</span> <span>${p.cashDrawer ? 'Enabled' : 'Disabled'}</span>
+            </div>
+
+            <div class="printer-actions">
+              <button class="btn btn-secondary btn-xs" onclick="testPrinter('${p.id}')"><i class="fa-solid fa-vial"></i> Test</button>
+              ${p.cashDrawer ? `<button class="btn btn-secondary btn-xs" onclick="openDrawer('${p.id}')"><i class="fa-solid fa-vault"></i> Drawer</button>` : ''}
+              <button class="btn btn-secondary btn-xs" onclick="editPrinter('${p.id}')"><i class="fa-solid fa-pen"></i> Edit</button>
+              <button class="btn btn-danger btn-xs" onclick="deletePrinter('${p.id}')"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      } catch (err) {
+        console.error('Failed to load printers:', err);
+      }
+    }
+
+    // Load active and historical print jobs
+    async function loadJobs() {
+      try {
+        const res = await fetch('/jobs');
+        const jobs = await res.json();
+        
+        const container = document.getElementById('jobs-container');
+        container.innerHTML = '';
+
+        if (jobs.length === 0) {
+          container.innerHTML = `
+            <div style="text-align: center; padding: 2rem; color: var(--text-muted);">
+              <p>No print jobs found</p>
+            </div>
+          `;
+          return;
+        }
+
+        jobs.slice(0, 10).forEach(j => {
+          const printer = printersList.find(p => p.id === j.printerId) || { name: 'Unknown Printer' };
+          const dateStr = new Date(j.createdAt).toLocaleTimeString();
+          const durationStr = j.duration ? `${j.duration}ms` : '-';
+          
+          const item = document.createElement('div');
+          item.className = 'job-item';
+          item.innerHTML = `
+            <div class="job-info">
+              <h4>${printer.name}</h4>
+              <p>Type: ${j.jobType.toUpperCase()} | Time: ${dateStr} ${j.duration ? `| Took ${durationStr}` : ''}</p>
+              ${j.errorMessage ? `<p style="color: var(--danger); font-size: 0.75rem;">Err: ${j.errorMessage}</p>` : ''}
+            </div>
+            <div class="job-meta">
+              <span class="job-badge job-badge-${j.status}">${j.status}</span>
+              ${j.status === 'pending' || j.status === 'processing' ? `
+                <button class="btn btn-danger btn-xs" style="padding: 0.2rem 0.4rem; border-radius: 4px;" onclick="cancelJob('${j.id}')">Cancel</button>
+              ` : ''}
+            </div>
+          `;
+          container.appendChild(item);
+        });
+      } catch (err) {
+        console.error('Failed to load jobs:', err);
+      }
+    }
+
+    // Discovered printers modal triggers
+    async function openDiscoverModal() {
+      const panel = document.getElementById('discover-panel');
+      const tbody = document.getElementById('discovery-tbody');
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+            <i class="fa-solid fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+            <p>Scanning local USB bus, Windows Spooler, and Bluetooth virtual ports...</p>
+          </td>
+        </tr>
+      `;
+      panel.style.display = 'block';
+
+      try {
+        const res = await fetch('/printers/discover', { method: 'POST' });
+        const discovered = await res.json();
+        tbody.innerHTML = '';
+
+        if (discovered.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
+                No unconfigured printers discovered.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        discovered.forEach(d => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td><strong>${d.name}</strong></td>
+            <td><span class="printer-type">${d.connectionType}</span></td>
+            <td><code>${d.address || '-'}</code></td>
+            <td><span style="font-size: 0.8rem; color: var(--text-muted);">${d.details}</span></td>
+            <td>
+              <button class="btn btn-primary btn-xs btn-quick-add">
+                <i class="fa-solid fa-plus"></i> Quick Add
+              </button>
+            </td>
+          `;
+          const btn = row.querySelector('.btn-quick-add');
+          if (btn) {
+            btn.addEventListener('click', () => quickAdd(d));
+          }
+          tbody.appendChild(row);
+        });
+      } catch (err) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" style="text-align: center; color: var(--danger); padding: 1.5rem;">
+              Discovery failed: ${err.message}
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    function quickAdd(item) {
+      openAddPrinterModal();
+      document.getElementById('printer-name').value = item.name;
+      document.getElementById('printer-connection').value = item.connectionType;
+      
+      toggleConnectionFields();
+
+      if (item.connectionType === 'windows') {
+        document.getElementById('printer-spooler-name').value = item.address;
+      } else if (item.connectionType === 'usb') {
+        const parts = item.address.split(':');
+        document.getElementById('printer-usb-vid').value = parts[0];
+        document.getElementById('printer-usb-pid').value = parts[1];
+      } else if (item.connectionType === 'bluetooth') {
+        document.getElementById('printer-com-port').value = item.address;
+      }
+      closeDiscoverPanel();
+    }
+
+    function closeDiscoverPanel() {
+      document.getElementById('discover-panel').style.display = 'none';
+    }
+
+    // Modal view handlers
+    function openAddPrinterModal() {
+      document.getElementById('modal-title').innerText = 'Add New Printer';
+      document.getElementById('printer-form').reset();
+      document.getElementById('printer-id').value = '';
+      toggleConnectionFields();
+      document.getElementById('printer-modal').className = 'modal-overlay active';
+    }
+
+    function editPrinter(id) {
+      const p = printersList.find(pr => pr.id === id);
+      if (!p) return;
+
+      document.getElementById('modal-title').innerText = 'Edit Printer Config';
+      document.getElementById('printer-id').value = p.id;
+      document.getElementById('printer-name').value = p.name;
+      document.getElementById('printer-connection').value = p.connectionType;
+      document.getElementById('printer-width').value = p.paperWidth;
+      document.getElementById('printer-priority').value = p.priority;
+      document.getElementById('printer-copies').value = p.copies;
+      document.getElementById('printer-categories').value = (p.categories || []).join(', ');
+      document.getElementById('printer-drawer').checked = p.cashDrawer;
+      document.getElementById('printer-enabled').checked = p.enabled;
+
+      toggleConnectionFields();
+
+      if (p.connectionType === 'windows') {
+        document.getElementById('printer-spooler-name').value = p.queueName || '';
+      } else if (p.connectionType === 'usb') {
+        document.getElementById('printer-usb-vid').value = p.usbVendorId || '';
+        document.getElementById('printer-usb-pid').value = p.usbProductId || '';
+      } else if (p.connectionType === 'network') {
+        document.getElementById('printer-ip').value = p.ip || '';
+        document.getElementById('printer-port').value = p.port || 9100;
+      } else if (p.connectionType === 'bluetooth') {
+        document.getElementById('printer-com-port').value = p.queueName || '';
+      }
+
+      document.getElementById('printer-modal').className = 'modal-overlay active';
+    }
+
+    function closePrinterModal() {
+      document.getElementById('printer-modal').className = 'modal-overlay';
+    }
+
+    function toggleConnectionFields() {
+      const type = document.getElementById('printer-connection').value;
+      document.getElementById('fields-spooler').style.display = type === 'windows' ? 'block' : 'none';
+      document.getElementById('fields-usb').style.display = type === 'usb' ? 'block' : 'none';
+      document.getElementById('fields-network').style.display = type === 'network' ? 'block' : 'none';
+      document.getElementById('fields-bluetooth').style.display = type === 'bluetooth' ? 'block' : 'none';
+    }
+
+    // Server request operations
+    async function savePrinter(e) {
+      e.preventDefault();
+      
+      const id = document.getElementById('printer-id').value;
+      const name = document.getElementById('printer-name').value;
+      const connectionType = document.getElementById('printer-connection').value;
+      const paperWidth = parseInt(document.getElementById('printer-width').value);
+      const priority = parseInt(document.getElementById('printer-priority').value);
+      const copies = parseInt(document.getElementById('printer-copies').value);
+      const categories = document.getElementById('printer-categories').value.split(',')
+                           .map(s => s.trim()).filter(s => s.length > 0);
+      const cashDrawer = document.getElementById('printer-drawer').checked;
+      const enabled = document.getElementById('printer-enabled').checked;
+
+      const payload = {
+        id: id || undefined,
+        name,
+        connectionType,
+        paperWidth,
+        priority,
+        copies,
+        categories,
+        cashDrawer,
+        enabled
+      };
+
+      if (connectionType === 'windows') {
+        payload.queueName = document.getElementById('printer-spooler-name').value;
+      } else if (connectionType === 'usb') {
+        payload.usbVendorId = document.getElementById('printer-usb-vid').value;
+        payload.usbProductId = document.getElementById('printer-usb-pid').value;
+      } else if (connectionType === 'network') {
+        payload.ip = document.getElementById('printer-ip').value;
+        payload.port = parseInt(document.getElementById('printer-port').value);
+      } else if (connectionType === 'bluetooth') {
+        payload.queueName = document.getElementById('printer-com-port').value;
+      }
+
+      try {
+        const res = await fetch('/printers', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          closePrinterModal();
+          loadPrinters();
+        } else {
+          const err = await res.json();
+          alert(`Failed to save printer: ${err.message || 'Unknown error'}`);
+        }
+      } catch (err) {
+        alert(`Error: ${err.message}`);
+      }
+    }
+
+    async function deletePrinter(id) {
+      if (!confirm('Are you sure you want to remove this printer?')) return;
+      try {
+        const res = await fetch(`/printers/${id}`, { method: 'DELETE' });
+        if (res.ok) loadPrinters();
+      } catch (err) {
+        console.error('Delete failed:', err);
+      }
+    }
+
+    async function testPrinter(printerId) {
+      try {
+        const res = await fetch('/printers/test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ printerId })
+        });
+        if (res.ok) alert('Test job submitted to queue.');
+      } catch (err) {
+        alert(`Test print failed: ${err.message}`);
+      }
+    }
+
+    async function openDrawer(printerId) {
+      try {
+        const res = await fetch('/printers/drawer', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ printerId })
+        });
+        if (res.ok) console.log('Drawer kick command sent.');
+      } catch (err) {
+        console.error('Drawer command failed:', err);
+      }
+    }
+
+    async function cancelJob(jobId) {
+      try {
+        const res = await fetch(`/jobs/${jobId}`, { method: 'DELETE' });
+        if (res.ok) loadJobs();
+      } catch (err) {
+        console.error('Cancel job failed:', err);
+      }
+    }
+
+    async function restartService() {
+      if (!confirm('This will exit the background bridge process. If running under service manager, it will restart immediately. Proceed?')) return;
+      try {
+        await fetch('/printers/restart', { method: 'POST' });
+        alert('Restart command sent. Please reload this page in a few seconds.');
+      } catch (err) {
+        console.error('Restart command failed:', err);
+      }
+    }
+
+    // Bootstrap dashboard
+    window.onload = () => {
+      connectWS();
+    };
+  </script>
+</body>
+</html>
